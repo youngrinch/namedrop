@@ -177,7 +177,6 @@ export function Deck({ game, say }: { game: Game; say: (text: string) => void })
               <h1 style={{ fontSize: `clamp(2rem, ${Math.min(17, 80 / pick.entry.name.length)}vw, ${Math.min(4.6, 28 / pick.entry.name.length)}rem)` }}>
                 {pick.entry.name}
               </h1>
-              {pick.entry.name !== "June" && <p className="middle">{pick.entry.name} June</p>}
               <p className="meaning">
                 {pick.entry.origin}: {pick.entry.meaning}
               </p>

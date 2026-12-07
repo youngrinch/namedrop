@@ -14,8 +14,7 @@ const PROFILE = `Jordan and Elyse are naming their daughter. Their written taste
 - Open to a name with Chinese roots, as long as it also reads seamlessly as a European/American name and is not obviously Chinese (Lina works).
 - Hard no: old-English or novel-sounding names (Fiona, Margot).
 - Hard no: traditionally "normal" names (Lauren, Jennifer, Melissa, Rebecca).
-- Already ruled out: Reese, Sloane, Kaia, Sienna, Camden.
-- Elyse's middle name is June: inspiration, or a possible middle name, so names should sound good before "June".`;
+- Already ruled out: Reese, Sloane, Kaia, Sienna, Camden.`;
 
 const list = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length < 60).slice(0, max) : [];
@@ -38,7 +37,7 @@ What their ratings in the app show so far:
 - Leaning toward: ${toward.join("; ") || "unknown"}
 - Leaning away from: ${away.join("; ") || "unknown"}
 
-Suggest 16 girl names they have not seen that fit this taste. Weigh the saved and liked names most. Real, usable names only: no invented spellings.
+Suggest 16 first names for a girl they have not seen that fit this taste. Weigh the saved and liked names most. Real, usable names only: no invented spellings. Clearly feminine names by default; at most 2 of the 16 may be unisex, and none that are mainly boy names.
 
 They have already seen these, so do not repeat any: ${[...seen].join(", ")}
 
@@ -46,15 +45,22 @@ Reply with only a JSON array. Each item:
 {"name": "Capitalized", "band": "A-F", "syll": number, "origin": "one or two words", "meaning": "short lowercase meaning", "tags": ["..."]}
 band is current US popularity for girls: A = top 50, B = top 100, C = top 200, D = top 500, E = top 1000, F = rarer.
 tags: 2 to 4 from this list only: ${TAGS.join(", ")}.
-(crossover = also works as a Chinese name; intl = international; june = June-like or summery; storybook = literary or old-fashioned romantic; frilly = long and ornate; crisp = short and punchy.)`;
+(crossover = also works as a Chinese name; intl = international; june = summery or month-like; y2k = popular in the 2000s; storybook = literary or old-fashioned romantic; frilly = long and ornate; crisp = short and punchy.)`;
 
   let text: string;
   try {
     ({ text } = await generateText({ model: MODEL, prompt, maxOutputTokens: 2500 }));
   } catch (err) {
+    // Say what actually went wrong, so it can be fixed from the app.
     console.error("fresh ideas failed", err);
+    const detail = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 220) : "unknown error";
+    const signIn = /authenticat|unauthorized|oidc|api key|401/i.test(detail);
     return Response.json(
-      { error: "Fresh ideas aren't switched on yet. Turn on AI Gateway for this project in Vercel, then try again." },
+      {
+        error: signIn
+          ? "Fresh ideas can't sign in to AI Gateway. Add AI_GATEWAY_API_KEY to this project's environment variables in Vercel, then redeploy."
+          : `Fresh ideas failed. ${detail}`,
+      },
       { status: 503 },
     );
   }

@@ -49,18 +49,22 @@ export function traits(e: NameEntry): string[] {
 
 const PRIOR_RULES: [string, number, number][] = [
   // [trait, signal, how many reactions it counts as]
-  ["band:A", -0.6, 2], //  near the top 20: right feel, too popular
+  ["band:A", 0.2, 2], //   just outside the top 20: allowed
   ["band:B", 0.6, 2],
-  ["band:C", 1, 3], //     top 200 is fine: uncommon but familiar
+  ["band:C", 0.9, 3], //   top 200 is fine: uncommon but familiar
   ["band:D", 0.8, 3],
   ["band:E", 0.3, 2],
-  ["band:F", -0.5, 2], //  not weird, not niche
-  ["tag:unisex", 1, 2], // open to unisex names (Parker)
-  ["tag:crossover", 1.2, 2], // Chinese roots that read as Western (Lina)
-  ["tag:june", 1, 2], //   Elyse's middle name
+  ["band:F", -1.2, 3], //  not weird, not niche
+  ["tag:soft", 0.8, 3], // the Olivia / Sophie feel
+  ["tag:classic", 0.6, 3],
+  ["tag:unisex", 0.2, 2], // open to unisex names (Parker), not looking for them
+  ["tag:crossover", 0.5, 2], // open to Chinese roots that read as Western (Lina)
+  ["tag:word", -0.6, 2], // not weird, not niche
+  ["tag:boho", -0.6, 2],
   ["tag:vintage", -1.5, 3], // old-English sounding
   ["tag:storybook", -1.5, 3], // novel sounding (Fiona, Margot)
   ["tag:momgen", -2, 4], // traditionally "normal" (Lauren, Jennifer)
+  ["tag:y2k", -0.8, 2], // the 2000s version of "normal"
 ];
 
 function add(w: Weights, trait: string, signal: number, count = 1) {
@@ -72,7 +76,7 @@ function startingWeights(): Weights {
   const w: Weights = new Map();
   for (const [trait, signal, count] of PRIOR_RULES) add(w, trait, signal, count);
   for (const { entry, signal } of SEEDS)
-    for (const t of traits(entry)) if (!t.startsWith("band:")) add(w, t, signal);
+    for (const t of traits(entry)) if (t.startsWith("tag:")) add(w, t, signal); // style only: a dozen names say little about sound
   return w;
 }
 
@@ -151,7 +155,7 @@ export function pickNext(ratings: Ratings, extra: NameEntry[], rand: () => numbe
   // Every sixth card is a wildcard: a decent name whose traits we know least
   // about, so the profile keeps learning instead of circling one style.
   if (Object.keys(ratings).length % 6 === 5) {
-    const pool = ranked.slice(0, Math.ceil(ranked.length * 0.6));
+    const pool = ranked.slice(0, Math.ceil(ranked.length * 0.35));
     const novelty = (e: NameEntry) =>
       traits(e).reduce((sum, t) => sum + 1 / (1 + (w.get(t)?.n ?? 0)), 0) + rand() * 0.2;
     const pick = pool.reduce((best, c) => (novelty(c.e) > novelty(best.e) ? c : best));
@@ -186,7 +190,8 @@ const TAG_WORDS: Record<string, string> = {
   elegant: "elegant French-leaning names",
   boho: "free-spirited names",
   frilly: "long, ornate names",
-  june: "names with a June feel",
+  june: "summery names",
+  y2k: "2000s favorites",
   momgen: "names from your own generation",
 };
 

@@ -23,9 +23,9 @@ check(!names.some((n) => BLOCKED.has(n.toLowerCase())), "no blocked names in the
 const byName = new Map(POOL.map((e) => [e.name, e]));
 const s = (n: string) => score(byName.get(n)!, STARTING);
 const ranked = [...POOL].sort((a, b) => score(b, STARTING) - score(a, STARTING));
-console.log("\nFirst picks from the starting profile:", ranked.slice(0, 15).map((e) => e.name).join(", "));
+console.log("\nFirst picks from the starting profile:", ranked.slice(0, 40).map((e) => e.name).join(", "));
 console.log("Last picks:", ranked.slice(-10).map((e) => e.name).join(", "), "\n");
-check(s("Lina") > s("Ophelia") && s("Parker") > s("Edith"), "profile examples outrank the hard-no styles");
+check(s("Lina") > s("Juliet") && s("Parker") > s("Alice"), "profile examples outrank the hard-no styles");
 
 // Learning check: hidden taste = loves nature and crisp names, dislikes surname-style and frilly.
 function hiddenTaste(tags: string[]): Reaction {

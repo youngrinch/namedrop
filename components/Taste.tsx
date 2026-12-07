@@ -15,7 +15,6 @@ const STARTING_POINTS = [
   "No old-English or novel-sounding names like Fiona or Margot.",
   "No traditionally “normal” names like Lauren, Jennifer, Melissa or Rebecca.",
   "Reese, Sloane, Kaia and Sienna are out on taste. Camden is taken.",
-  "June, Elyse's middle name, is in the mix as inspiration or a middle name.",
 ];
 
 function Bars({ rows, tone }: { rows: [string, number][]; tone: "toward" | "away" }) {

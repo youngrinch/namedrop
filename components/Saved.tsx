@@ -39,7 +39,6 @@ export function Saved({ game, say, toPlay }: { game: Game; say: (t: string) => v
               <div className="tag-band" />
               <div className="tag-body">
                 <h3>{name}</h3>
-                {name !== "June" && <p className="middle">{name} June</p>}
                 {e && <p className="meaning">{e.origin}: {e.meaning}</p>}
                 <button
                   className="link"
