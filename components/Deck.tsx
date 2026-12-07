@@ -6,6 +6,7 @@ import { BAND_LABEL } from "@/lib/names";
 import type { Game } from "@/lib/store";
 import { leanings, Reaction, traitWords } from "@/lib/taste";
 import { Icon } from "./Icon";
+import { FreshIdeasBadge } from "./FreshIdeasBadge";
 
 const SCALE: { reaction: Reaction; label: string; hint: string; keyHint: string }[] = [
   { reaction: "further", label: "Further", hint: "Straying from our taste", keyHint: "↓" },
@@ -174,6 +175,7 @@ export function Deck({ game, say }: { game: Game; say: (text: string) => void })
               <span>my name is</span>
             </div>
             <div className="tag-body">
+              {pick.entry.ai && <FreshIdeasBadge />}
               <h1 style={{ fontSize: `clamp(2rem, ${Math.min(17, 80 / pick.entry.name.length)}vw, ${Math.min(4.6, 28 / pick.entry.name.length)}rem)` }}>
                 {pick.entry.name}
               </h1>
@@ -185,7 +187,6 @@ export function Deck({ game, say }: { game: Game; say: (text: string) => void })
                 <li>{pick.entry.syll === 1 ? "1 syllable" : `${pick.entry.syll} syllables`}</li>
                 {pick.entry.tags.includes("unisex") && <li>Unisex</li>}
                 {pick.entry.tags.includes("crossover") && <li>Works in Chinese</li>}
-                {pick.entry.ai && <li className="chip-fresh">Fresh idea</li>}
               </ul>
               <div className="match">
                 <div className="match-bar"><i style={{ width: `${pick.match}%` }} /></div>

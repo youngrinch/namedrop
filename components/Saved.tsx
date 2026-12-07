@@ -2,6 +2,7 @@
 
 import { cue } from "@/lib/feedback";
 import type { Game } from "@/lib/store";
+import { FreshIdeasBadge } from "./FreshIdeasBadge";
 
 export function Saved({ game, say, toPlay }: { game: Game; say: (t: string) => void; toPlay: () => void }) {
   const names = [...game.data.saved].reverse();
@@ -38,6 +39,7 @@ export function Saved({ game, say, toPlay }: { game: Game; say: (t: string) => v
             <li key={name} className="tag mini">
               <div className="tag-band" />
               <div className="tag-body">
+                {e?.ai && <FreshIdeasBadge />}
                 <h3>{name}</h3>
                 {e && <p className="meaning">{e.origin}: {e.meaning}</p>}
                 <button
