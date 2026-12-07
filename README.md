@@ -10,7 +10,8 @@ A name game for Jordan and Elyse. A name comes up on a "HELLO my name is" sticke
 - **Name pool.** About 320 names in `lib/names.ts`, one per line, easy to add to. The US top 20 and your ruled-out names never appear.
 - **Fresh ideas.** Asks an AI model for new names based on what you've liked, through Vercel AI Gateway.
 - **Saved.** Names you keep to look back on.
-- **Sharing.** Picks live in the browser. "Share our picks" (under Our taste) makes a link that carries them to another device.
+- **Account sync.** Sign in with an emailed code to sync ratings, saved names, Fresh Ideas, and activity history across devices. Guest picks can be imported after signing in. “Share our picks” under Our taste still exports a snapshot.
+- **Shared shortlist.** In Saved, create a one-use invite for the other person. Each account keeps its own rating history.
 
 ## Run it
 
@@ -25,6 +26,15 @@ npm test        # checks the name data and that the engine learns
 1. Push this folder to a GitHub repo.
 2. In Vercel, choose Add New > Project and import the repo. No settings to change.
 3. Fresh ideas uses AI Gateway with automatic Vercel authentication and defaults to `openai/gpt-6-luna`. For local development, run `vercel link` and `vercel env pull`, or set `AI_GATEWAY_API_KEY` in `.env.local`. Set `AI_MODEL` to override the default with another Gateway model that supports structured output.
+
+## Enable account sync on Vercel
+
+1. Create a Supabase resource from [Vercel Marketplace](https://vercel.com/marketplace/supabase/supabase) and connect it to `namedrop`. The integration sets `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; both must be present at build time. Use a separate database for preview deployments used for testing.
+2. Apply both migrations under `supabase/migrations` to that project in order.
+3. In Supabase Auth, configure custom SMTP so both accounts can receive sign-in codes. Set the Magic Link email template body to include `{{ .Token }}` as the one-time code. Supabase’s default SMTP is restricted to project team members and intended for testing.
+4. Deploy and verify that a rating, a saved name, and a Fresh Idea appear on a second device signed in with the same email. Check that a different account starts with its own history, and that joining a shortlist shares only the picks explicitly added there.
+
+Without the public Supabase settings, the app continues to use browser storage for guest picks. Keep the copy in the original browser or export a share link before testing against a new URL.
 
 ## Popularity data
 
