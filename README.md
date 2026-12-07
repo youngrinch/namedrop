@@ -24,7 +24,7 @@ npm test        # checks the name data and that the engine learns
 
 1. Push this folder to a GitHub repo.
 2. In Vercel, choose Add New > Project and import the repo. No settings to change.
-3. Fresh ideas uses AI Gateway, which signs in automatically on Vercel. If the button says it isn't switched on, enable AI Gateway for the team. To use it locally, copy `.env.example` to `.env.local` and add a key.
+3. Fresh ideas uses AI Gateway with automatic Vercel authentication and defaults to `openai/gpt-6-luna`. For local development, run `vercel link` and `vercel env pull`, or set `AI_GATEWAY_API_KEY` in `.env.local`. Set `AI_MODEL` to override the default with another Gateway model that supports structured output.
 
 ## Popularity data
 
