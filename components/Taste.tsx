@@ -4,8 +4,20 @@ import { useState } from "react";
 import { cue } from "@/lib/feedback";
 import { decodeShare, encodeShare, Game } from "@/lib/store";
 import { leanings, Reaction, traitWords } from "@/lib/taste";
+import type { Change } from "@/lib/history";
 
 const WORD: Record<Reaction, string> = { further: "Further", nope: "Nope", like: "Like", closer: "Closer", save: "Saved" };
+
+function activity(change: Change): string {
+  switch (change.kind) {
+    case "rate": return `${change.name} · ${WORD[change.reaction]}`;
+    case "unrate": return `${change.name} · Rating cleared`;
+    case "save": return `${change.name} · ${change.saved ? "Saved" : "Removed from Saved"}`;
+    case "fresh": return `Fresh Ideas · ${change.entries.map((entry) => entry.name).join(", ")}`;
+    case "import": return `Imported ${Object.keys(change.picks.ratings).length} ratings and ${change.picks.saved.length} saved picks`;
+    case "reset": return "Started over";
+  }
+}
 
 const STARTING_POINTS = [
   "Uncommon but familiar. Not weird, not niche.",
@@ -51,10 +63,14 @@ export function Taste({ game, say, toPlay }: { game: Game; say: (t: string) => v
     }
   }
 
-  function bringIn() {
+  async function bringIn() {
     const incoming = decodeShare(code);
     if (!incoming) return say("That code didn't work. Paste the whole link from the other device.");
-    game.merge(incoming);
+    try {
+      await game.merge(incoming);
+    } catch {
+      return say("Couldn’t import picks. Try again.");
+    }
     setCode("");
     cue("fresh");
     say(`Added ${Object.keys(incoming.ratings).length} rated and ${incoming.saved.length} saved.`);
@@ -86,7 +102,9 @@ export function Taste({ game, say, toPlay }: { game: Game; say: (t: string) => v
       </ul>
 
       <h3>Use it on another device</h3>
-      <p className="note">Your picks live in this browser. Send a link to carry them to another phone or laptop.</p>
+      <p className="note">{game.user
+        ? "Your account syncs across devices. You can also export a snapshot or import old picks from a link."
+        : "Sign in to sync across devices where account sync is available. You can also copy a snapshot with a link."}</p>
       <div className="row wrap">
         <button className="save" onClick={share}>Share our picks</button>
         <input
@@ -134,11 +152,28 @@ export function Taste({ game, say, toPlay }: { game: Game; say: (t: string) => v
         </ul>
       )}
 
-      {history.length > 0 && (
+      {game.user && game.events.length > 0 && (
+        <details className="account-history">
+          <summary>Account activity</summary>
+          <ul>
+            {[...game.events].reverse().map((event) => (
+              <li key={event.event_id}>
+                <p>{activity(event.change)}</p>
+                {event.created_at && <time className="note" dateTime={event.created_at}>{new Date(event.created_at).toLocaleString()}</time>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {(history.length > 0 || game.data.extra.length > 0 || game.data.saved.length > 0) && (
         <button
           className="link danger"
           onClick={() => {
-            if (!confirm("Clear every rating, saved name and fresh idea on this device? This can't be undone.")) return;
+            const prompt = game.user
+              ? "Start over on all your devices? This clears active picks and Fresh Ideas. Past changes stay in Account activity."
+              : "Clear every rating, saved name and fresh idea on this device? This can't be undone.";
+            if (!confirm(prompt)) return;
             game.reset();
             say("Cleared. You're back to your written taste profile.");
           }}
